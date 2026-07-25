@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DR Detection</title>
+</head>
+<body>
+    <!-- Placeholder template for Phase 4 route testing.
+         Phase 5 replaces this with the full Bootstrap UI. -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <ul>
+            {% for category, message in messages %}
+                <li>[{{ category }}] {{ message }}</li>
+            {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('main.predict_route') }}" enctype="multipart/form-data">
+        <input type="file" name="image" accept=".png,.jpg,.jpeg">
+        <button type="submit">Analyze</button>
+    </form>
+
+    {% if uploaded_image %}
+        <img src="{{ uploaded_image }}" alt="Uploaded fundus image" width="300">
+    {% endif %}
+
+    {% if result %}
+        <p>Prediction: {{ result.predicted_label }}</p>
+        <p>Confidence: {{ "%.1f"|format(result.confidence * 100) }}%</p>
+        <p>{{ result.description }}</p>
+        <ul>
+        {% for p in result.all_probabilities %}
+            <li>{{ p.label }}: {{ "%.1f"|format(p.probability * 100) }}%</li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+</body>
+</html>

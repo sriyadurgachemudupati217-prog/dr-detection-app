@@ -33,6 +33,7 @@ def create_app(config_name: str | None = None) -> Flask:
 
 
 def _register_blueprints(app: Flask) -> None:
-    from app.routes import main_bp
+    from app.routes import main_bp, register_error_handlers
 
     app.register_blueprint(main_bp)
+    register_error_handlers(app)
