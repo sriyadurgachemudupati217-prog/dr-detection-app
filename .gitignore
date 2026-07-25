@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+
+# Environment
+.env
+
+# Model artifacts (large binary files — track via Git LFS or external storage instead)
+models/*.h5
+models/*.keras
+models/checkpoints/
+
+# Dataset (never commit raw data)
+dataset/
+
+# Uploaded images at runtime
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+
+# Training outputs
+training/logs/
+training/plots/
+*.png
+!app/static/**/*.png
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+*.log
+
+# Pytest
+.pytest_cache/
+.coverage
+htmlcov/
