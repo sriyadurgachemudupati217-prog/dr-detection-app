@@ -1,40 +1,86 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>DR Detection</title>
-</head>
-<body>
-    <!-- Placeholder template for Phase 4 route testing.
-         Phase 5 replaces this with the full Bootstrap UI. -->
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            <ul>
-            {% for category, message in messages %}
-                <li>[{{ category }}] {{ message }}</li>
-            {% endfor %}
-            </ul>
-        {% endif %}
-    {% endwith %}
+{% extends "base.html" %}
 
-    <form method="POST" action="{{ url_for('main.predict_route') }}" enctype="multipart/form-data">
-        <input type="file" name="image" accept=".png,.jpg,.jpeg">
-        <button type="submit">Analyze</button>
-    </form>
+{% block content %}
+<section class="rs-hero">
+    <div class="container">
+        <div class="row align-items-center gy-5">
+            <div class="col-lg-5">
+                <p class="rs-eyebrow">Fundus photo screening</p>
+                <h1 class="rs-headline">Read a retinal scan<br>in seconds.</h1>
+                <p class="rs-subhead">
+                    Upload a single fundus photograph. RetinaScope grades it against
+                    five stages of diabetic retinopathy and returns a confidence score.
+                </p>
 
-    {% if uploaded_image %}
-        <img src="{{ uploaded_image }}" alt="Uploaded fundus image" width="300">
-    {% endif %}
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="rs-alerts">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'danger' else category }} rs-alert" role="alert">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
 
-    {% if result %}
-        <p>Prediction: {{ result.predicted_label }}</p>
-        <p>Confidence: {{ "%.1f"|format(result.confidence * 100) }}%</p>
-        <p>{{ result.description }}</p>
-        <ul>
-        {% for p in result.all_probabilities %}
-            <li>{{ p.label }}: {{ "%.1f"|format(p.probability * 100) }}%</li>
-        {% endfor %}
-        </ul>
-    {% endif %}
-</body>
-</html>
+                <form method="POST" action="{{ url_for('main.predict_route') }}"
+                      enctype="multipart/form-data" class="rs-upload-form" id="upload-form">
+                    <label class="rs-dropzone" id="dropzone" for="image-input">
+                        <input
+                            class="rs-dropzone__input"
+                            type="file"
+                            name="image"
+                            id="image-input"
+                            accept=".png,.jpg,.jpeg"
+                            required
+                            aria-describedby="dropzone-hint"
+                        >
+                        <span class="rs-dropzone__icon" aria-hidden="true">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 16V4M12 4L7 9M12 4L17 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M4 16V18C4 19.1046 4.89543 20 6 20H18C19.1046 20 20 19.1046 20 18V16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="rs-dropzone__text" id="dropzone-hint">
+                            <strong>Drop a fundus image</strong> or click to browse
+                        </span>
+                        <span class="rs-dropzone__filename" id="dropzone-filename"></span>
+                    </label>
+
+                    <button type="submit" class="btn rs-btn-primary" id="submit-btn">
+                        <span class="rs-btn-label">Analyze image</span>
+                        <span class="spinner-border spinner-border-sm rs-btn-spinner" role="status" aria-hidden="true"></span>
+                    </button>
+                    <p class="rs-form-hint">Accepts JPG or PNG, up to 10&nbsp;MB.</p>
+                </form>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="rs-scope" id="scope">
+                    <div class="rs-scope__ring">
+                        {% if uploaded_image %}
+                            <img src="{{ uploaded_image }}" alt="Uploaded fundus photograph" class="rs-scope__image">
+                            <span class="rs-scope__scan" aria-hidden="true"></span>
+                        {% else %}
+                            <img src="" alt="" class="rs-scope__image rs-scope__image--preview d-none" id="preview-image">
+                            <span class="rs-scope__placeholder" id="scope-placeholder">
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.4"/>
+                                    <path d="M2.5 12C4.5 7.5 8 5 12 5C16 5 19.5 7.5 21.5 12C19.5 16.5 16 19 12 19C8 19 4.5 16.5 2.5 12Z" stroke="currentColor" stroke-width="1.4"/>
+                                </svg>
+                                <span>Scan preview appears here</span>
+                            </span>
+                        {% endif %}
+                    </div>
+                    <div class="rs-scope__ticks" aria-hidden="true">
+                        <span></span><span></span><span></span><span></span>
+                    </div>
+                </div>
+
+                {% include "partials/result_card.html" %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

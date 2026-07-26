@@ -1,9 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="UTF-8"><title>404 - Not Found</title></head>
-<body>
-    <!-- Placeholder — Phase 5 replaces this with the styled error page. -->
-    <h1>404 - Page Not Found</h1>
-    <p><a href="{{ url_for('main.index') }}">Return home</a></p>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Page not found — RetinaScope{% endblock %}
+{% block content %}
+<section class="rs-error">
+    <div class="container">
+        <p class="rs-eyebrow">404</p>
+        <h1 class="rs-headline">This page isn't in view.</h1>
+        <p class="rs-subhead">The page you're looking for doesn't exist or may have moved.</p>
+        <a href="{{ url_for('main.index') }}" class="btn rs-btn-primary">Back to RetinaScope</a>
+    </div>
+</section>
+{% endblock %}

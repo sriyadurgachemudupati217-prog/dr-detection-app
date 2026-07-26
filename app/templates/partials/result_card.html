@@ -1,0 +1,58 @@
+{# Colors mirror app/model/labels.py CLASS_INFO severity colors — keep in sync
+   if that palette changes. Ordered by clinical severity (0-4), not alphabetically. #}
+{% set spectrum = [
+    ("No DR", "#198754"),
+    ("Mild", "#8BC34A"),
+    ("Moderate", "#FFC107"),
+    ("Severe", "#FD7E14"),
+    ("PDR", "#DC3545")
+] %}
+
+<div class="rs-result {{ 'rs-result--filled' if result }}" id="result-card">
+    {% if result %}
+        <div class="rs-result__header">
+            <p class="rs-eyebrow">Screening result</p>
+            <h2 class="rs-result__label" style="color: {{ result.color }};">{{ result.predicted_label }}</h2>
+            <p class="rs-result__description">{{ result.description }}</p>
+        </div>
+
+        <div class="rs-confidence">
+            <span class="rs-confidence__value">{{ "%.1f"|format(result.confidence * 100) }}<span class="rs-confidence__unit">%</span></span>
+            <span class="rs-confidence__label">confidence</span>
+        </div>
+
+        <div class="rs-spectrum" role="img" aria-label="Severity: {{ result.predicted_label }}, stage {{ result.severity + 1 }} of 5">
+            <div class="rs-spectrum__track">
+                {% for name, color in spectrum %}
+                    <span class="rs-spectrum__segment" style="background: {{ color }};"></span>
+                {% endfor %}
+            </div>
+            <div class="rs-spectrum__pointer" style="left: {{ (result.severity / 4 * 100) }}%;">
+                <span class="rs-spectrum__pointer-tip"></span>
+            </div>
+            <div class="rs-spectrum__ticks">
+                {% for name, color in spectrum %}
+                    <span class="{{ 'rs-spectrum__tick--active' if loop.index0 == result.severity }}">{{ name }}</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="rs-breakdown">
+            <p class="rs-breakdown__title">Full probability breakdown</p>
+            {% for p in result.all_probabilities %}
+                <div class="rs-breakdown__row">
+                    <span class="rs-breakdown__name">{{ p.label }}</span>
+                    <div class="rs-breakdown__bar-track">
+                        <div class="rs-breakdown__bar" style="width: {{ p.probability * 100 }}%; background: {{ p.color }};"></div>
+                    </div>
+                    <span class="rs-breakdown__pct">{{ "%.1f"|format(p.probability * 100) }}%</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="rs-result__empty">
+            <p class="rs-eyebrow">Screening result</p>
+            <p class="rs-result__empty-text">Upload a fundus photo to see the predicted DR stage, confidence, and full probability breakdown here.</p>
+        </div>
+    {% endif %}
+</div>
